@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 29 688 693" width="688" height="693" role="img" aria-label="NovaLynk Exim symbol"><title>NovaLynk Exim symbol</title><defs>
+ <linearGradient id="bridge" gradientUnits="userSpaceOnUse" x1="54" y1="230" x2="570" y2="491">
+  <stop stop-color="#AC142B"/><stop offset=".34" stop-color="#C21D2E"/><stop offset=".61" stop-color="#9A1F35"/><stop offset=".69" stop-color="#702638"/><stop offset=".71" stop-color="#03445C"/><stop offset="1" stop-color="#033D54"/>
+ </linearGradient>
+ <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="259" y1="165" x2="449" y2="71">
+  <stop stop-color="#006873"/><stop offset=".55" stop-color="#0099A4"/><stop offset="1" stop-color="#0DA6A7"/>
+ </linearGradient>
+ <linearGradient id="east" gradientUnits="userSpaceOnUse" x1="608" y1="184" x2="565" y2="455">
+  <stop stop-color="#F58B20"/><stop offset=".62" stop-color="#F39320"/><stop offset="1" stop-color="#E9AD46"/>
+ </linearGradient>
+ <linearGradient id="west" gradientUnits="userSpaceOnUse" x1="139" y1="337" x2="164" y2="605">
+  <stop stop-color="#F7A13E"/><stop offset=".6" stop-color="#F58B20"/><stop offset="1" stop-color="#E8811D"/>
+ </linearGradient>
+ <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="230" y1="541" x2="492" y2="699">
+  <stop stop-color="#F5DF90"/><stop offset=".34" stop-color="#F7C56C"/><stop offset=".75" stop-color="#F58B20"/><stop offset="1" stop-color="#E77A1B"/>
+ </linearGradient></defs><g transform=""><path fill="url(#bridge)" d="M 68,431 C 43,411 29,381 29,347 C 29,268 99,199 190,199 C 253,199 303,229 341,288 L 451,448 C 473,481 503,504 544,504 C 613,504 662,441 674,343 C 694,357 706,385 706,420 C 706,495 635,571 551,571 C 488,571 440,548 407,499 L 282,322 C 260,289 230,270 191,270 C 123,270 75,326 68,431 Z"/><path fill="url(#sea)" d="M 223,136 C 242,69 290,35 348,35 C 436,35 491,110 513,231 C 466,206 404,191 342,185 C 361,164 392,157 431,158 C 415,120 385,98 354,98 C 330,98 308,113 295,136 Z"/><path fill="url(#east)" d="M 554,211 L 601,157 C 630,193 644,238 644,291 C 644,383 604,455 530,457 C 565,425 586,370 586,306 C 586,265 576,235 554,211 Z"/><path fill="url(#west)" d="M 207,309 C 174,339 158,394 158,452 C 158,489 171,528 196,554 L 153,606 C 118,560 100,507 100,448 C 100,372 134,315 207,309 Z"/><path fill="url(#gold)" d="M 228,528 C 283,551 344,565 399,572 C 378,590 347,602 314,604 C 331,635 360,653 388,653 C 412,653 431,641 445,619 L 519,619 C 497,681 454,716 392,716 C 308,716 248,654 228,528 Z"/></g></svg>
