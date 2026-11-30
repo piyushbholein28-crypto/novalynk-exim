@@ -15,7 +15,7 @@
   const storyButtons = list('.story-deck button');
   const storyCards = list('.story-card');
   const fields = [
-    ['Material study','Inside the loop.','Look closely at terry cotton. The little loops give a bath towel its raised, textured surface.','Browse products','Terry pile','#collection'],
+    ['Material study','Inside the loop.',find('#macro-description').textContent,'Browse products','Terry pile','#collection'],
     ['Export desk','Follow the route.','Trace five routes from India and choose the destination for your order.','Explore the globe','Indian origin','#export'],
     ['Our story','Before the weave.','A cotton boll, a strand of yarn, an everyday towel. Our story begins with the fibre.','Read our story','Cotton boll','#about']
   ];

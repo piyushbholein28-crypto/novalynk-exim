@@ -14,12 +14,12 @@ const stages = [
   { key:'about', title:'Indian by origin', description:'Bringing Indian Excellence to the World.', enter:'Enter our story', art:'cotton-boll-590.webp' }
 ];
 const products = [
-  {key:'bath', name:'Bath towels', colour:'Deep teal', swatch:'#166d73', tint:'#08506b', accent:'#52d6d5', whiteArt:'white', whiteAlt:'A white bath towel at the base of a folded hotel linen set', description:'Full-size towels for the bath, guest suite or linen shelf. Choose white for a coordinated hotel linen order, or explore the teal colourway.'},
-  {key:'hand', name:'Hand towels', colour:'Saffron', swatch:'#e99424', tint:'#794014', accent:'#f9a955', whiteAlt:'A rolled white hand towel rests on a matching folded towel', description:'Hand towels for guest washrooms, hotel vanities and retail sets. Include the finished size and number per pack in your enquiry.'},
-  {key:'face', name:'Face towels', colour:'Crimson', swatch:'#a9233b', tint:'#821b32', accent:'#ff8993', whiteAlt:'Three square white face towels fanned in a compact stack', description:'Small-format cotton towels for personal care, spa treatments and guest amenities. Specify the dimensions and number of cloths per set.'},
-  {key:'kitchen', name:'Terry kitchen towels', colour:'Navy stripe', swatch:'#2a4860', tint:'#096977', accent:'#67e1e3', whiteAlt:'White looped terry kitchen towel draped over a deep teal block', description:'Looped cotton terry for drying hands, dishes and cookware. Choose a navy-striped border or plain white for your kitchen range.'},
-  {key:'bathrobe', name:'Bathrobes', colour:'White', swatch:'#f6f4ed', tint:'#25505a', accent:'#f4f1e9', description:'A white cotton terry bathrobe for guest rooms, resort suites and spas. Tell us the size range and quantity you need for each size.'},
-  {key:'gym', name:'Gym towels', colour:'Burnt orange', swatch:'#b65221', tint:'#3d414c', accent:'#eaa56d', whiteAlt:'A long white gym towel arranged in two loose waves', description:'A narrow cotton towel for the training floor, studio or locker room. Include your preferred dimensions and quantities for each club or location.'}
+  {key:'bath', name:'Bath towels', requestColour:'Deep teal', swatch:'#166d73', tint:'#08506b', accent:'#52d6d5', whiteArt:'white', requestAlt:'Teal bath towels folded against a deep navy field', description:'Full-size cotton towels for the bath, guest suite or linen shelf. Start with white for a matching set across guest rooms.'},
+  {key:'hand', name:'Hand towels', requestColour:'Saffron', swatch:'#e99424', tint:'#794014', accent:'#f9a955', requestAlt:'Saffron hand towels on an orange plinth', description:'Hand towels for guest washrooms, hotel vanities and retail sets. Include the finished size and number per pack in your enquiry.'},
+  {key:'face', name:'Face towels', requestColour:'Crimson', swatch:'#a9233b', tint:'#821b32', accent:'#ff8993', requestAlt:'Crimson cotton face towels in studio light', description:'Small-format cotton towels for personal care, spa treatments and guest amenities. Specify the dimensions and number of cloths per set.'},
+  {key:'kitchen', name:'Terry kitchen towels', requestColour:'Navy stripe', swatch:'#2a4860', tint:'#096977', accent:'#67e1e3', requestAlt:'White loop-pile terry kitchen towel with narrow navy stripes on turquoise', description:'Looped cotton terry for drying hands, dishes and cookware. The standard towel is plain white. A navy-striped border is available on request.'},
+  {key:'bathrobe', name:'Bathrobes', whiteArt:'bathrobe', tint:'#25505a', accent:'#f4f1e9', description:'A white cotton terry bathrobe for guest rooms, resort suites and spas. Tell us the size range and quantity you need for each size.'},
+  {key:'gym', name:'Gym towels', requestColour:'Burnt orange', swatch:'#b65221', tint:'#3d414c', accent:'#eaa56d', requestAlt:'Burnt-orange gym towel with one end rolled and its narrow length unfolded across navy', description:'A narrow cotton towel for the training floor, studio or locker room. Include your preferred dimensions and quantities for each club or location.'}
 ];
 let stageIndex = 0;
 let productIndex = 0;
@@ -36,8 +36,10 @@ let movingTo = null;
 const sceneLabel = i => '#home/' + stages[(i + stages.length) % stages.length].key;
 const productPath = index => '#product/' + products[index].key;
 const padded = n => String(n).padStart(2,'0');
-const coloursFor = p => p.colour==='White' ? ['White'] : [p.colour,'White'];
-const artFor = (p,colour) => colour==='White' && p.colour!=='White' ? (p.whiteArt || p.key+'-white') : p.key;
+const coloursFor = p => p.requestColour ? ['White',p.requestColour] : ['White'];
+const colourLabel = colour => colour==='White' ? 'White (standard)' : colour+' (on request)';
+const colourSlug = colour => colour.toLowerCase().replaceAll(' ','-');
+const artFor = (p,colour='White') => colour==='White' ? (p.whiteArt || p.key+'-white') : p.key;
 
 function setStage(index) {
   const oldIndex=stageIndex;
@@ -275,22 +277,22 @@ function showColour(p,colour) {
   detailColour=colour;
   detailArt=artFor(p,colour);
   photo.src='assets/reel-'+detailArt+'.webp';
-  photo.alt=detailArt===p.key ? one('img',tiles[productIndex]).alt : p.whiteAlt;
+  photo.alt=colour==='White' ? one('img',tiles[productIndex]).alt : p.requestAlt;
 }
-function fillDetail(index,white) {
+function fillDetail(index,selectedColour) {
   markProduct(index);
   const p=products[index];
   one('#detail-index').textContent=padded(index+1);
   one('#detail-title').textContent=p.name;
   one('#detail-desc').textContent=p.description;
-  showColour(p,white?'White':p.colour);
+  showColour(p,selectedColour);
   const labels=coloursFor(p).map(colour=>{
     const label=document.createElement('label');
     const input=document.createElement('input');
     input.type='radio';input.name='product-colour';input.value=colour;input.checked=colour===detailColour;
     const chip=document.createElement('span');
     chip.style.setProperty('--swatch',colour==='White'?'#f6f4ed':p.swatch);
-    chip.textContent=colour;
+    chip.textContent=colourLabel(colour);
     label.append(input,chip);
     return label;
   });
@@ -303,7 +305,7 @@ one('#product-colours').addEventListener('change',e=>{
   const viewingTexture=!!studyDispose;
   closeStudy();
   showColour(p,colour);
-  history.replaceState(null,'',productPath(productIndex)+(colour!==p.colour?'/white':''));
+  history.replaceState(null,'',productPath(productIndex)+(colour==='White'?'':'/'+colourSlug(colour)));
   if(viewingTexture)toggleStudy(false);
 });
 one('#market-enquire').onclick=event=>{brief.elements.destination.value=event.currentTarget.dataset.destination || one('#target-name').textContent;resetBrief();};
@@ -315,10 +317,12 @@ function readRoute() {
   if(raw==='product') {
     if(sub==='white') {
       history.replaceState(null,'','#product/bath/white');
-      return {id:'product',index:0,white:true};
+      return {id:'product',index:0,colour:'White'};
     }
     const index=products.findIndex(p=>p.key===sub);
-    return index<0?{id:'collection'}:{id:'product',index,white:variant==='white'};
+    if(index<0)return {id:'collection'};
+    const colour=coloursFor(products[index]).find(c=>colourSlug(c)===variant) || 'White';
+    return {id:'product',index,colour};
   }
   if(raw==='markets') return {id:'export'};
   return {id:['collection','export','about','enquiry'].includes(raw)?raw:'home',index:0};
@@ -331,7 +335,7 @@ function renderRoute(route,initial) {
   if(menu.open) closeMenu(true);
   openRoom=route.id;
   if(openRoom==='home') setStage(route.index??0);
-  if(openRoom==='product') fillDetail(route.index,route.white);
+  if(openRoom==='product') fillDetail(route.index,route.colour);
   const room=document.getElementById(openRoom);
   all('.room').forEach(el=>el.hidden=el!==room);
   all('[data-src]',room).forEach(img=>{img.src=img.dataset.src;img.removeAttribute('data-src');});
@@ -351,8 +355,8 @@ let transition, fade;
 const preloadedArt=new Map();
 function prepareArt(route) {
   let source;
-  if(route.id==='product') source='assets/reel-'+artFor(products[route.index],route.white?'White':products[route.index].colour)+'.webp';
-  if(route.id==='collection') source='assets/reel-'+products[productIndex].key+'.webp';
+  if(route.id==='product') source='assets/reel-'+artFor(products[route.index],route.colour)+'.webp';
+  if(route.id==='collection') source='assets/reel-'+artFor(products[productIndex])+'.webp';
   if(route.id==='home') source=route.index===0 && innerWidth<620?'assets/cotton-orbit-580.webp':'assets/'+stages[route.index||0].art;
   if(route.id==='about') source='assets/cotton-boll-590.webp';
   if(!source) return Promise.resolve();
@@ -424,15 +428,24 @@ document.addEventListener('click',event=>{
 });
 window.addEventListener('hashchange',()=>moveRoute());
 
-function setEnquiryColours(selected='') {
+function updateRequestFields() {
+  const customColour=brief.elements.colour.value==='Other';
+  const customLogo=brief.elements.branding.value==='custom';
+  one('#custom-colour-field').hidden=brief.elements.customColour.disabled=!customColour;
+  one('#logo-details-field').hidden=brief.elements.logoDetails.disabled=!customLogo;
+}
+function setEnquiryColours(selected='White') {
   const product=products.find(p=>p.name===brief.elements.product.value);
   const colours=product?coloursFor(product):['White'];
   const field=brief.elements.colour;
-  field.replaceChildren(new Option('To discuss',''),...colours.map(colour=>new Option(colour)),new Option('Other / specify in order details','Other'));
-  field.value=colours.includes(selected)||selected==='Other'?selected:'';
+  field.replaceChildren(...colours.map(colour=>new Option(colourLabel(colour),colour)),new Option('Request another colour','Other'),new Option('To discuss',''));
+  field.value=Array.from(field.options).some(option=>option.value===selected)?selected:'White';
+  updateRequestFields();
 }
 setEnquiryColours();
 brief.elements.product.addEventListener('change',()=>{setEnquiryColours(brief.elements.colour.value);resetBrief();});
+brief.elements.colour.addEventListener('change',updateRequestFields);
+brief.elements.branding.addEventListener('change',updateRequestFields);
 
 const tradeEmail = ''; // Set to an approved buyer-facing address when supplied.
 const result = one('#brief-result');
@@ -452,7 +465,15 @@ brief.addEventListener('submit', event => {
   if (!brief.reportValidity()) return;
   resetBrief();
   const values = new FormData(brief);
-  const content = ['Trade enquiry for Novalynk Exim', '', 'Company: '+values.get('company').trim(), 'Business email: '+values.get('email').trim(), 'Product: '+values.get('product'), 'Colour: '+(values.get('colour') || 'To discuss'), 'Specification: 100% cotton, 460 GSM and above', 'Destination: '+values.get('destination'), '', 'Order details', values.get('details').trim() || 'To discuss with the export team.'].join('\r\n');
+  const selected=values.get('colour');
+  let colour=selected?colourLabel(selected):'To discuss';
+  if(selected==='Other')colour=(values.get('customColour')?.trim() || 'Custom colour')+' (on request)';
+  const branding=values.get('branding')==='custom'?'Custom logo requested':'No logo requested';
+  const lines=['Trade enquiry for Novalynk Exim', '', 'Company: '+values.get('company').trim(), 'Business email: '+values.get('email').trim(), 'Product: '+values.get('product'), 'Colour: '+colour, 'Branding: '+branding];
+  const logoDetails=values.get('logoDetails')?.trim();
+  if(logoDetails)lines.push('Logo details: '+logoDetails);
+  lines.push('Specification: 100% cotton, 460 GSM and above', 'Destination: '+values.get('destination'), '', 'Order details', values.get('details').trim() || 'To discuss with the export team.');
+  const content=lines.join('\r\n');
   const message = document.createElement('p');
   message.textContent = tradeEmail ? 'Your brief is ready. Open your email app to send it, or save a copy.' : 'Your brief is ready. Download or copy it and share it with your Novalynk Exim contact.';
   result.append(message);
