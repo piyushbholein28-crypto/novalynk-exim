@@ -137,7 +137,6 @@
       macroVisible = p > .43;
       reveal(find('.scene-copy'),!macroVisible);
       reveal(find('.macro-copy'),macroVisible);
-      for (const control of list('.home .edge')) reveal(control,!macroVisible);
       find('#hero-scrub span:last-child').textContent = macroVisible ? 'Back to opening' : staticFrames() ? 'Explore detail' : 'Scroll to explore';
     }
     if (!staticFrames() && p > .008 && stage !== 1) mount(stage === 0 ? 'knot' : 'boll');

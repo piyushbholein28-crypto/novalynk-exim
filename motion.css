@@ -50,13 +50,11 @@ body[data-scrolled] .mast {
   opacity:var(--intro-opacity,1);
   transform:translateY(var(--intro-y,0px)) scale(var(--intro-size,1));
 }
-.home-stage .edge { opacity:var(--intro-opacity,1) }
 .scene-copy h1 { letter-spacing:.025em }
 .scene-foot { z-index:2; gap:15px }
 .scrub-hint {
   display:inline-flex; align-items:center; gap:10px; min-height:42px;
   font:500 .85rem var(--ui); color:#e3f4f3;
-  position:absolute; left:50%; transform:translateX(-50%);
 }
 .scroll-line { height:21px;width:1px;background:#83a9b5;position:relative;display:block }
 .scroll-line:after { content:"";height:6px;width:3px;background:var(--saffron);position:absolute;left:-1px;top:var(--scrub-line,0%) }
@@ -194,9 +192,8 @@ body[data-scrolled] .mast::before { opacity:1 }
  .macro-copy>p:not(.overline){font-size:1.05rem;line-height:1.43;max-width:30ch}
  .macro-copy .enter{margin-top:15px}
  .detail-sight{top:37%;right:6%;font-size:.68rem}
- .scene-foot{bottom:12px}
- .scrub-hint{font-size:.76rem;gap:6px}.scroll-line{height:16px}
- .origin,.scene-index{font-size:.68rem}.scene-index span{margin-right:4px}.scene-index button{width:20px}.scene-index button:after{width:13px}
+ .scene-foot{bottom:8px;flex-direction:column-reverse;gap:0}
+ .scrub-hint{font-size:.875rem;gap:7px;min-height:40px}.scroll-line{height:16px}
  .voyage-pin,.story-pin{padding:69px var(--side) 15px}
  .chapter-top .back-link,.chapter-top .underline { min-height:32px;font-size:.84rem }
  .voyage-view{grid-template-columns:1fr;grid-template-rows:auto minmax(100px,1fr);gap:0;align-content:center}
@@ -223,7 +220,7 @@ body[data-scrolled] .mast::before { opacity:1 }
  .story-deck{gap:14px;padding-top:3px}.story-deck .folio{font-size:.7rem}.story-deck>div{gap:13px}
  .story-deck button{font-size:.93rem}.story-hint{font-size:.74rem}
 }
-@media(max-width:365px){.scrub-hint{font-size:.7rem;gap:4px}.origin{gap:4px}.origin .selvedge{margin:0}.scene-foot{gap:4px}.story-hint{display:none}.route-deck .destinations button{font-size:.8rem;padding:5px 8px}}
+@media(max-width:365px){.story-hint{display:none}.route-deck .destinations button{font-size:.8rem;padding:5px 8px}}
 @media(prefers-reduced-motion:reduce),(max-height:570px){
  .home-track,.story-track,.voyage-track { height:auto }
  .home-stage,.story-pin,.voyage-pin { position:relative;min-height:var(--screen);height:auto }
@@ -248,4 +245,3 @@ body[data-scrolled] .mast::before { opacity:1 }
 .route-enquire{font-size:.9rem;margin-top:6px;min-height:34px}
 @media(max-width:620px){.route-enquire{font-size:.76rem;min-height:28px;margin-top:0}}
 @media(prefers-reduced-motion:reduce),(max-height:570px){.home-track{height:auto}.continue-hint{display:none}}
-@media(max-width:365px){.scrub-hint{bottom:29px;min-height:32px}.scene-index span{margin-right:6px}.scene-foot .origin{gap:6px}}

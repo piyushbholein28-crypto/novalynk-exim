@@ -9,9 +9,9 @@ const menu = one('#menu');
 const reel = one('.reel');
 const tiles = all('.tile', reel);
 const stages = [
-  { key:'collection', name:'Collection', title:'Cotton in motion', description:one('#scene-description').textContent, enter:'Browse products', art:'cotton-orbit-900.webp' },
-  { key:'export', name:'Export desk', title:'Across borders', description:'End-to-end export coordination from India to international buyers.', enter:'Enter export desk', art:'trade-globe.svg' },
-  { key:'about', name:'Our story', title:'Indian by origin', description:'Bringing Indian Excellence to the World.', enter:'Enter our story', art:'cotton-boll-590.webp' }
+  { key:'collection', title:'Cotton in motion', description:one('#scene-description').textContent, enter:'Browse products', art:'cotton-orbit-900.webp' },
+  { key:'export', title:'Across borders', description:'End-to-end export coordination from India to international buyers.', enter:'Enter export desk', art:'trade-globe.svg' },
+  { key:'about', title:'Indian by origin', description:'Bringing Indian Excellence to the World.', enter:'Enter our story', art:'cotton-boll-590.webp' }
 ];
 const products = [
   {key:'bath', name:'Bath towels', colour:'Deep teal', swatch:'#166d73', tint:'#08506b', accent:'#52d6d5', whiteArt:'white', whiteAlt:'A white bath towel at the base of a folded hotel linen set', description:'Full-size towels for the bath, guest suite or linen shelf. Choose white for a coordinated hotel linen order, or explore the teal colourway.'},
@@ -54,18 +54,9 @@ function setStage(index) {
   one('#scene-description').textContent = stage.description;
   one('#scene-enter').href = '#' + stage.key;
   one('#scene-enter span').textContent = stage.enter;
-  const prev = stages[(index+2)%3].name;
-  const next = stages[(index+1)%3].name;
-  one('#scene-prev span').textContent = prev;
-  one('#scene-next span').textContent = next;
-  one('#scene-prev').setAttribute('aria-label','Previous scene: '+prev);
-  one('#scene-next').setAttribute('aria-label','Next scene: '+next);
-  one('#scene-count').textContent = padded(index+1)+' / 03';
   all('.scene-index button').forEach((b,i) => b.setAttribute('aria-pressed',String(i===index)));
 
 }
-one('#scene-prev').onclick = () => { location.hash=sceneLabel(stageIndex-1); };
-one('#scene-next').onclick = () => { location.hash=sceneLabel(stageIndex+1); };
 all('.scene-index button').forEach((b,i) => b.onclick=()=>{location.hash=sceneLabel(i);});
 let pointerFrame=0,pointerX=0,pointerY=0;
 home.addEventListener('pointermove',e=>{
