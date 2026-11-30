@@ -72,7 +72,10 @@
 <section id="collection" class="room gallery" aria-labelledby="gallery-title" hidden>
   <div class="room-top"><a class="back-link" href="#home">Home</a><div class="category-index" aria-label="Choose towel category"></div></div>
   <div class="gallery-legend"><h2 id="gallery-title" class="rail-title" tabindex="-1">Collection</h2></div>
-  <div class="reel" aria-label="Cotton towel collection" tabindex="0">
+  <template id="tile-specification">
+    <span class="tile-spec"><span class="tile-edition">Luxury collection</span><span>100% cotton · 460+ GSM</span></span>
+  </template>
+  <div class="reel" aria-label="Luxury cotton towel collection" tabindex="0">
     <a class="tile" href="#product/bath" data-product="bath"><div class="tile-image"><img data-src="assets/reel-bath.webp" width="1080" height="720" alt="Teal bath towels folded against a deep navy field"></div><span class="tile-name">Bath towels</span></a>
     <a class="tile" href="#product/hand" data-product="hand"><div class="tile-image"><img data-src="assets/reel-hand.webp" width="1080" height="720" alt="Sculptural saffron hand towels on an orange plinth"></div><span class="tile-name">Hand towels</span></a>
     <a class="tile" href="#product/face" data-product="face"><div class="tile-image"><img data-src="assets/reel-face.webp" width="1080" height="720" alt="Crimson cotton face towels in sharp studio light"></div><span class="tile-name">Face towels</span></a>
@@ -83,8 +86,8 @@
 </section>
 <section id="product" class="room inner detail" aria-labelledby="detail-title" hidden>
   <a class="back-link" href="#collection">Back to collection</a>
-  <div class="detail-layout"><div class="product-info"><p class="overline" id="detail-index">Collection / 01</p><h2 tabindex="-1" id="detail-title">Bath towels</h2><p id="detail-desc"></p>
-  <dl><div><dt>Composition</dt><dd>100% cotton</dd></div><div><dt>Origin</dt><dd>India</dd></div><div><dt>Specifications</dt><dd>Agreed to your brief</dd></div></dl>
+  <div class="detail-layout"><div class="product-info"><p class="overline">Luxury collection / <span id="detail-index">01</span></p><h2 tabindex="-1" id="detail-title">Bath towels</h2><p id="detail-desc"></p>
+  <dl><div><dt>Composition</dt><dd>100% cotton</dd></div><div><dt>Fabric weight</dt><dd>460 GSM and above</dd></div><div><dt>Origin</dt><dd>India</dd></div><div><dt>Sizes and finishes</dt><dd>Agreed to your brief</dd></div></dl>
   <a href="#enquiry" class="solid" id="detail-enquire">Enquire about this product</a><p class="fine">Illustrative collection imagery. Confirm sizes, colours and availability with your quote.</p></div>
   <div class="product-media"><div class="detail-image"><img id="detail-photo" alt=""><canvas id="study-canvas" tabindex="0" aria-label="Tilt the photographed towel using the pointer or arrow keys." hidden></canvas></div><div class="media-tools"><button id="toggle-3d" class="underline" type="button" aria-pressed="false">Explore texture in 3D</button><p id="viewer-status" role="status"></p></div></div></div>
 </section>

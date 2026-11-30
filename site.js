@@ -14,11 +14,11 @@ const stages = [
   { key:'about', name:'Our story', title:'Indian by origin', description:'Bringing Indian Excellence to the World.', enter:'Enter our story', art:'cotton-boll-590.webp' }
 ];
 const products = [
-  {key:'bath', name:'Bath towels', short:'Bath', tint:'#08506b', accent:'#52d6d5', description:'For the bath, guest suite or linen shelf. Tell us the size, fabric weight and feel you have in mind for your range.'},
+  {key:'bath', name:'Bath towels', short:'Bath', tint:'#08506b', accent:'#52d6d5', description:'For the bath, guest suite or linen shelf. Tell us the size and finish you have in mind for your range.'},
   {key:'hand', name:'Hand towels', short:'Hand', tint:'#794014', accent:'#f9a955', description:'Everyday hand towels for washrooms and hospitality settings. Share your preferred size, colours and packing quantities.'},
   {key:'face', name:'Face towels', short:'Face', tint:'#821b32', accent:'#ff8993', description:'Small-format cotton towels for guest amenities, personal care or retail sets. Specify your preferred size and the number per pack.'},
   {key:'kitchen', name:'Kitchen towels', short:'Kitchen', tint:'#096977', accent:'#67e1e3', description:'Cotton towels for drying and everyday kitchen use. Share your preferred weave, stripe or colour and packing requirements.'},
-  {key:'white', name:'White towels', short:'White', tint:'#25505a', accent:'#f4f1e9', description:'White cotton bath, hand and face towels for hotel guest rooms, resort bathrooms and spa treatment rooms. For a bulk linen order, tell us the dimensions, fabric weight (GSM) and quantity you need in each size.'}
+  {key:'white', name:'White towels', short:'White', tint:'#25505a', accent:'#f4f1e9', description:'White cotton bath, hand and face towels for hotel guest rooms, resort bathrooms and spa treatment rooms. For a bulk linen order, tell us the dimensions and quantity you need in each size.'}
 ];
 let stageIndex = 0;
 let productIndex = 0;
@@ -117,6 +117,7 @@ function syncReel() {
   movingTo=null;
 }
 products.forEach((p,i)=>{
+  tiles[i].prepend(one('#tile-specification').content.cloneNode(true));
   const b=document.createElement('button');
   b.type='button';
   b.append(document.createElement('i'),document.createTextNode(p.short));
@@ -276,7 +277,7 @@ canvas.addEventListener('photorelieflost',viewerError);
 function fillDetail(index) {
   markProduct(index);
   const p=products[index];
-  one('#detail-index').textContent='Collection / '+padded(index+1);
+  one('#detail-index').textContent=padded(index+1);
   one('#detail-title').textContent=p.name;
   one('#detail-desc').textContent=p.description;
   one('#detail-photo').src='assets/reel-'+p.key+'.webp';

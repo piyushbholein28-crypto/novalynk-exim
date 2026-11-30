@@ -92,9 +92,12 @@ h1,h2,h3,p,figure { margin:0 } h1,h2,h3 { text-wrap:balance }
 .reel:before,.reel:after { content:"";flex:0 0 calc((100% - var(--tile)) / 2 - var(--gap));height:1px }
 .reel::-webkit-scrollbar { display:none }.reel.is-dragging { cursor:grabbing;scroll-snap-type:none;user-select:none }
 .tile { position:relative;flex:0 0 var(--tile);width:var(--tile);scroll-snap-align:center;scroll-snap-stop:always;outline-offset:9px;cursor:inherit }
-.tile-image { overflow:hidden;background:var(--navy);height:clamp(240px,48svh,560px) }
+.tile-spec { display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.2rem 1rem;padding-bottom:.5rem;font-size:clamp(.8rem,1.1vw,.95rem);color:var(--pale);opacity:0;transition:opacity .22s ease }
+.tile.is-current .tile-spec,.tile:focus-visible .tile-spec { opacity:1 }
+.tile-edition { font:600 .76rem/1.25 var(--ui);letter-spacing:.075em;text-transform:uppercase;color:white }
+.tile-image { position:relative;overflow:hidden;background:var(--navy);height:clamp(240px,48svh,560px) }
 .tile-image img { width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none }
-.tile:after { content:"";position:absolute;inset:0;background:#031b29;opacity:.45;transition:opacity .35s;pointer-events:none }.tile.is-current:after,.tile:hover:after { opacity:0 }
+.tile-image::before { content:"";position:absolute;inset:0;background:#031b29;opacity:.45;transition:opacity .35s;pointer-events:none }.tile.is-current .tile-image::before,.tile:hover .tile-image::before { opacity:0 }
 .tile-name { position:absolute;z-index:1;right:12px;bottom:15px;writing-mode:vertical-rl;transform:rotate(180deg);color:white;text-shadow:1px 0 14px #03162280;font:700 clamp(2.4rem,4vw,5.6rem)/.88 var(--display);letter-spacing:.035em;text-transform:uppercase;white-space:nowrap }
 .reel-caption { width:min(59vw,960px);display:flex;align-items:center;gap:22px;margin:0 auto }
 .reel-move { display:flex;gap:8px;margin-left:auto }.round { height:44px;width:44px;display:grid;place-items:center;border:1px solid var(--hair);border-radius:50%;background:#04263550 }.round i { display:block;border:solid currentColor;border-width:1.5px 1.5px 0 0;width:9px;height:9px;transform:translateX(-2px) rotate(45deg) }.previous i { transform:translateX(2px) rotate(225deg) }.round:hover { border-color:white }
