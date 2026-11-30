@@ -105,8 +105,12 @@
   }
   function interruptSeek() { scrollMove = null; delete find('#route-enquire').dataset.destination; }
   window.addEventListener('wheel',interruptSeek,{passive:true});
-  window.addEventListener('touchstart',interruptSeek,{passive:true});
+  window.addEventListener('touchstart',event=>{
+    if(!event.target.closest?.('button,a')) interruptSeek();
+  },{passive:true});
+  window.addEventListener('touchmove',interruptSeek,{passive:true});
   window.addEventListener('keydown',event=>{
+    if(event.key===' ' && event.target.closest?.('button,a')) return;
     if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) interruptSeek();
   });
 
@@ -263,19 +267,19 @@
   reduced.addEventListener('change',changeMotionPreference);
   short.addEventListener('change',changeMotionPreference);
   find('#hero-scrub').addEventListener('click',()=>seek(macroVisible ? 0 : .78));
-  function rememberMarket(button) {
+  function rememberMarket(destination) {
     const enquiry=find('#market-enquire');
-    enquiry.dataset.destination=button.textContent;
-    enquiry.textContent='Enquire for '+button.textContent;
+    enquiry.dataset.destination=destination;
+    enquiry.textContent='Enquire for '+destination;
   }
   marketButtons.forEach((button,i)=>button.addEventListener('click',()=>{
-    rememberMarket(button);
+    rememberMarket(button.textContent);
     find('#route-enquire').dataset.destination=button.textContent;
     seek((i+.75)/marketButtons.length);
   }));
   storyButtons.forEach((button,i)=>button.addEventListener('click',()=>seek(i===0?0:(i+.35)/storyCards.length)));
   find('#skip-globe').addEventListener('click',()=>{
-    rememberMarket(marketButtons[routeIndex]);
+    rememberMarket(find('#route-enquire').dataset.destination || marketButtons[routeIndex].textContent);
     const section=find('#export-process');
     interruptSeek();
     section.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
