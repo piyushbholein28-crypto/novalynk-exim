@@ -9,7 +9,7 @@ const menu = one('#menu');
 const reel = one('.reel');
 const tiles = all('.tile', reel);
 const stages = [
-  { key:'collection', name:'Collection', title:'Cotton in motion', description:'100% cotton towels. Sourced in India for the world.', enter:'Enter collection', art:'cotton-orbit-900.webp' },
+  { key:'collection', name:'Collection', title:'Cotton in motion', description:'100% cotton towels from India for homes, hotels and spas.', enter:'Enter collection', art:'cotton-orbit-900.webp' },
   { key:'export', name:'Export desk', title:'Across borders', description:'End-to-end export coordination from India to international buyers.', enter:'Enter export desk', art:'trade-globe.svg' },
   { key:'about', name:'Our story', title:'Indian by origin', description:'Bringing Indian Excellence to the World.', enter:'Enter our story', art:'cotton-boll-590.webp' }
 ];
@@ -17,7 +17,8 @@ const products = [
   {key:'bath', name:'Bath towels', short:'Bath', tint:'#08506b', accent:'#52d6d5', description:'For the bath, guest suite or linen shelf. Tell us the size, fabric weight and feel you have in mind for your range.'},
   {key:'hand', name:'Hand towels', short:'Hand', tint:'#794014', accent:'#f9a955', description:'Everyday hand towels for washrooms and hospitality settings. Share your preferred size, colours and packing quantities.'},
   {key:'face', name:'Face towels', short:'Face', tint:'#821b32', accent:'#ff8993', description:'Small-format cotton towels for guest amenities, personal care or retail sets. Specify your preferred size and the number per pack.'},
-  {key:'kitchen', name:'Kitchen towels', short:'Kitchen', tint:'#096977', accent:'#67e1e3', description:'Cotton towels for drying and everyday kitchen use. Share your preferred weave, stripe or colour and packing requirements.'}
+  {key:'kitchen', name:'Kitchen towels', short:'Kitchen', tint:'#096977', accent:'#67e1e3', description:'Cotton towels for drying and everyday kitchen use. Share your preferred weave, stripe or colour and packing requirements.'},
+  {key:'white', name:'White towels', short:'White', tint:'#25505a', accent:'#f4f1e9', description:'White cotton bath, hand and face towels for hotel guest rooms, resort bathrooms and spa treatment rooms. For a bulk linen order, tell us the dimensions, fabric weight (GSM) and quantity you need in each size.'}
 ];
 let stageIndex = 0;
 let productIndex = 0;
@@ -92,7 +93,7 @@ function markProduct(index) {
   const gallery=one('#collection');
   gallery.style.setProperty('--gallery-tint',p.tint);
   gallery.style.setProperty('--step',p.accent);
-  one('#reel-count').textContent=padded(index+1)+' / 04';
+  one('#reel-count').textContent=padded(index+1)+' / '+padded(products.length);
   one('#open-product').textContent='View '+p.name.toLowerCase();
   one('#open-product').href=productPath(index);
   all('.category-index button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
@@ -316,6 +317,7 @@ function renderRoute(route,initial) {
       title?.focus({preventScroll:true});
     }
   }
+  if(openRoom==='enquiry') updateOrderHint();
   window.NovalynkMotion.activate(openRoom,stageIndex);
 }
 let transition, fade;
@@ -379,12 +381,24 @@ document.addEventListener('click',event=>{
   const hash=link.hash;
   if(!/^#(?:home|product|collection|export|about|enquiry)(?:\/|$)/.test(hash))return;
   event.preventDefault();
+  if(link.id==='hospitality-product' && one('#market-enquire').dataset.destination){
+    brief.elements.destination.value=one('#market-enquire').dataset.destination;
+    resetBrief();
+  }
   if(openRoom==='product' && hash==='#enquiry'){brief.elements.product.value=products[productIndex].name;resetBrief();}
   if(location.hash===hash){if(menu.open)closeMenu();return;}
   history.pushState(null,'',hash);
   moveRoute();
 });
 window.addEventListener('hashchange',()=>moveRoute());
+
+const defaultOrderHint=brief.elements.details.placeholder;
+function updateOrderHint() {
+  brief.elements.details.placeholder=brief.elements.product.value==='White towels'
+    ? 'Bath, hand or face sizes, GSM, quantities per property and delivery window'
+    : defaultOrderHint;
+}
+brief.elements.product.addEventListener('change',updateOrderHint);
 
 const tradeEmail = ''; // Set to an approved buyer-facing address when supplied.
 const result = one('#brief-result');
