@@ -9,19 +9,21 @@ const menu = one('#menu');
 const reel = one('.reel');
 const tiles = all('.tile', reel);
 const stages = [
-  { key:'collection', name:'Collection', title:'Cotton in motion', description:'100% cotton towels from India for homes, hotels and spas.', enter:'Enter collection', art:'cotton-orbit-900.webp' },
+  { key:'collection', name:'Collection', title:'Cotton in motion', description:one('#scene-description').textContent, enter:'Browse products', art:'cotton-orbit-900.webp' },
   { key:'export', name:'Export desk', title:'Across borders', description:'End-to-end export coordination from India to international buyers.', enter:'Enter export desk', art:'trade-globe.svg' },
   { key:'about', name:'Our story', title:'Indian by origin', description:'Bringing Indian Excellence to the World.', enter:'Enter our story', art:'cotton-boll-590.webp' }
 ];
 const products = [
-  {key:'bath', name:'Bath towels', short:'Bath', tint:'#08506b', accent:'#52d6d5', description:'For the bath, guest suite or linen shelf. Tell us the size and finish you have in mind for your range.'},
-  {key:'hand', name:'Hand towels', short:'Hand', tint:'#794014', accent:'#f9a955', description:'Everyday hand towels for washrooms and hospitality settings. Share your preferred size, colours and packing quantities.'},
-  {key:'face', name:'Face towels', short:'Face', tint:'#821b32', accent:'#ff8993', description:'Small-format cotton towels for guest amenities, personal care or retail sets. Specify your preferred size and the number per pack.'},
-  {key:'kitchen', name:'Kitchen towels', short:'Kitchen', tint:'#096977', accent:'#67e1e3', description:'Cotton towels for drying and everyday kitchen use. Share your preferred weave, stripe or colour and packing requirements.'},
-  {key:'white', name:'White towels', short:'White', tint:'#25505a', accent:'#f4f1e9', description:'White cotton bath, hand and face towels for hotel guest rooms, resort bathrooms and spa treatment rooms. For a bulk linen order, tell us the dimensions and quantity you need in each size.'}
+  {key:'bath', name:'Bath towels', colour:'Deep teal', swatch:'#166d73', tint:'#08506b', accent:'#52d6d5', whiteArt:'white', whiteAlt:'A white bath towel at the base of a folded hotel linen set', description:'Full-size towels for the bath, guest suite or linen shelf. Choose white for a coordinated hotel linen order, or explore the teal colourway.'},
+  {key:'hand', name:'Hand towels', colour:'Saffron', swatch:'#e99424', tint:'#794014', accent:'#f9a955', whiteAlt:'A rolled white hand towel rests on a matching folded towel', description:'Hand towels for guest washrooms, hotel vanities and retail sets. Include the finished size and number per pack in your enquiry.'},
+  {key:'face', name:'Face towels', colour:'Crimson', swatch:'#a9233b', tint:'#821b32', accent:'#ff8993', whiteAlt:'Three square white face towels fanned in a compact stack', description:'Small-format cotton towels for personal care, spa treatments and guest amenities. Specify the dimensions and number of cloths per set.'},
+  {key:'kitchen', name:'Terry kitchen towels', colour:'Navy stripe', swatch:'#2a4860', tint:'#096977', accent:'#67e1e3', whiteAlt:'White looped terry kitchen towel draped over a deep teal block', description:'Looped cotton terry for drying hands, dishes and cookware. Choose a navy-striped border or plain white for your kitchen range.'},
+  {key:'bathrobe', name:'Bathrobes', colour:'White', swatch:'#f6f4ed', tint:'#25505a', accent:'#f4f1e9', description:'A white cotton terry bathrobe for guest rooms, resort suites and spas. Tell us the size range and quantity you need for each size.'},
+  {key:'gym', name:'Gym towels', colour:'Burnt orange', swatch:'#b65221', tint:'#3d414c', accent:'#eaa56d', whiteAlt:'A long white gym towel arranged in two loose waves', description:'A narrow cotton towel for the training floor, studio or locker room. Include your preferred dimensions and quantities for each club or location.'}
 ];
 let stageIndex = 0;
 let productIndex = 0;
+let detailColour, detailArt;
 let openRoom = '';
 let routeSequence = 0;
 let studyDispose;
@@ -34,6 +36,8 @@ let movingTo = null;
 const sceneLabel = i => '#home/' + stages[(i + stages.length) % stages.length].key;
 const productPath = index => '#product/' + products[index].key;
 const padded = n => String(n).padStart(2,'0');
+const coloursFor = p => p.colour==='White' ? ['White'] : [p.colour,'White'];
+const artFor = (p,colour) => colour==='White' && p.colour!=='White' ? (p.whiteArt || p.key+'-white') : p.key;
 
 function setStage(index) {
   const oldIndex=stageIndex;
@@ -118,9 +122,10 @@ function syncReel() {
 }
 products.forEach((p,i)=>{
   tiles[i].prepend(one('#tile-specification').content.cloneNode(true));
+  brief.elements.product.add(new Option(p.name),brief.elements.product.options.length-1);
   const b=document.createElement('button');
   b.type='button';
-  b.append(document.createElement('i'),document.createTextNode(p.short));
+  b.textContent=p.key==='kitchen'?'Kitchen towels':p.name;
   b.setAttribute('aria-label','Show '+p.name.toLowerCase());
   b.onclick=()=>centerTile(i,true);
   one('.category-index').append(b);
@@ -247,7 +252,7 @@ canvas.addEventListener('keydown',e=>{
   const delta={ArrowLeft:[-.3,0],ArrowRight:[.3,0],ArrowUp:[0,-.3],ArrowDown:[0,.3],Home:[-aimX,-aimY]}[e.key];
   if(delta){e.preventDefault();tilt(aimX+delta[0],aimY+delta[1]);}
 });
-toggle.onclick=async()=>{
+async function toggleStudy(focusCanvas=true) {
   if(studyDispose){returnToPhoto();return;}
   const request=++studyRequest;
   toggle.disabled=true;
@@ -262,39 +267,67 @@ toggle.onclick=async()=>{
     await Promise.all([studyScript,photo.decode()]);
     if(studyRequest!==request || openRoom!=='product')return;
     canvas.hidden=false;
-    studyDispose=window.NovalynkPhoto.mount(canvas,photo,products[productIndex].key);
+    studyDispose=window.NovalynkPhoto.mount(canvas,photo,detailArt);
     studyDispose.render(0,0);
     one('.detail-image').classList.add('studying');
     if(!reduced.matches && canvas.animate) canvas.animate([{opacity:0},{opacity:1}],{duration:230,easing:'ease-out'});
     toggle.textContent='View photograph';
     toggle.setAttribute('aria-pressed','true');
     one('#viewer-status').textContent='Move the pointer, swipe sideways or use the arrow keys to tilt.';
-    canvas.focus({preventScroll:true});
+    if(focusCanvas)canvas.focus({preventScroll:true});
   }catch{if(request===studyRequest)viewerError();}
   finally{if(request===studyRequest)toggle.disabled=false;}
-};
+}
+toggle.onclick=()=>toggleStudy();
 canvas.addEventListener('photorelieflost',viewerError);
-function fillDetail(index) {
+function showColour(p,colour) {
+  detailColour=colour;
+  detailArt=artFor(p,colour);
+  photo.src='assets/reel-'+detailArt+'.webp';
+  photo.alt=detailArt===p.key ? one('img',tiles[productIndex]).alt : p.whiteAlt;
+}
+function fillDetail(index,white) {
   markProduct(index);
   const p=products[index];
   one('#detail-index').textContent=padded(index+1);
   one('#detail-title').textContent=p.name;
   one('#detail-desc').textContent=p.description;
-  one('#detail-photo').src='assets/reel-'+p.key+'.webp';
-  one('#detail-photo').alt=one('img',tiles[index]).alt;
+  showColour(p,white?'White':p.colour);
+  const labels=coloursFor(p).map(colour=>{
+    const label=document.createElement('label');
+    const input=document.createElement('input');
+    input.type='radio';input.name='product-colour';input.value=colour;input.checked=colour===detailColour;
+    const chip=document.createElement('span');
+    chip.style.setProperty('--swatch',colour==='White'?'#f6f4ed':p.swatch);
+    chip.textContent=colour;
+    label.append(input,chip);
+    return label;
+  });
+  one('#product-colours').replaceChildren(...labels);
   toggle.hidden=false;
   one('#product').style.background='radial-gradient(ellipse at 72% 45%, '+p.tint+', #041722 86%)';
 }
-one('#detail-enquire').onclick=()=>{brief.elements.product.value=products[productIndex].name;resetBrief();};
+one('#product-colours').addEventListener('change',e=>{
+  const p=products[productIndex],colour=e.target.value;
+  const viewingTexture=!!studyDispose;
+  closeStudy();
+  showColour(p,colour);
+  history.replaceState(null,'',productPath(productIndex)+(colour!==p.colour?'/white':''));
+  if(viewingTexture)toggleStudy(false);
+});
 one('#market-enquire').onclick=event=>{brief.elements.destination.value=event.currentTarget.dataset.destination || one('#target-name').textContent;resetBrief();};
 one('#route-enquire').onclick=event=>{brief.elements.destination.value=event.currentTarget.dataset.destination || one('#target-name').textContent;resetBrief();};
 
 function readRoute() {
-  const [raw,sub]=(location.hash.slice(1)||'home').split('/');
+  const [raw,sub,variant]=(location.hash.slice(1)||'home').split('/');
   if(['home','main','top'].includes(raw)) return {id:'home',index:Math.max(0,stages.findIndex(s=>s.key===sub))};
   if(raw==='product') {
+    if(sub==='white') {
+      history.replaceState(null,'','#product/bath/white');
+      return {id:'product',index:0,white:true};
+    }
     const index=products.findIndex(p=>p.key===sub);
-    return index<0?{id:'collection'}:{id:'product',index};
+    return index<0?{id:'collection'}:{id:'product',index,white:variant==='white'};
   }
   if(raw==='markets') return {id:'export'};
   return {id:['collection','export','about','enquiry'].includes(raw)?raw:'home',index:0};
@@ -307,7 +340,7 @@ function renderRoute(route,initial) {
   if(menu.open) closeMenu(true);
   openRoom=route.id;
   if(openRoom==='home') setStage(route.index??0);
-  if(openRoom==='product') fillDetail(route.index);
+  if(openRoom==='product') fillDetail(route.index,route.white);
   const room=document.getElementById(openRoom);
   all('.room').forEach(el=>el.hidden=el!==room);
   all('[data-src]',room).forEach(img=>{img.src=img.dataset.src;img.removeAttribute('data-src');});
@@ -321,14 +354,14 @@ function renderRoute(route,initial) {
       title?.focus({preventScroll:true});
     }
   }
-  if(openRoom==='enquiry') updateOrderHint();
   window.NovalynkMotion.activate(openRoom,stageIndex);
 }
 let transition, fade;
 const preloadedArt=new Map();
 function prepareArt(route) {
   let source;
-  if(route.id==='product' || route.id==='collection') source='assets/reel-'+products[route.id==='product'?route.index:productIndex].key+'.webp';
+  if(route.id==='product') source='assets/reel-'+artFor(products[route.index],route.white?'White':products[route.index].colour)+'.webp';
+  if(route.id==='collection') source='assets/reel-'+products[productIndex].key+'.webp';
   if(route.id==='home') source=route.index===0 && innerWidth<620?'assets/cotton-orbit-580.webp':'assets/'+stages[route.index||0].art;
   if(route.id==='about') source='assets/cotton-boll-590.webp';
   if(!source) return Promise.resolve();
@@ -385,24 +418,30 @@ document.addEventListener('click',event=>{
   const hash=link.hash;
   if(!/^#(?:home|product|collection|export|about|enquiry)(?:\/|$)/.test(hash))return;
   event.preventDefault();
-  if(link.id==='hospitality-product' && one('#market-enquire').dataset.destination){
+  if(link.closest('.hospitality-sourcing') && one('#market-enquire').dataset.destination){
     brief.elements.destination.value=one('#market-enquire').dataset.destination;
     resetBrief();
   }
-  if(openRoom==='product' && hash==='#enquiry'){brief.elements.product.value=products[productIndex].name;resetBrief();}
+  if(openRoom==='product' && hash==='#enquiry'){
+    brief.elements.product.value=products[productIndex].name;
+    setEnquiryColours(detailColour);
+    resetBrief();
+  }
   if(location.hash===hash){if(menu.open)closeMenu();return;}
   history.pushState(null,'',hash);
   moveRoute();
 });
 window.addEventListener('hashchange',()=>moveRoute());
 
-const defaultOrderHint=brief.elements.details.placeholder;
-function updateOrderHint() {
-  brief.elements.details.placeholder=brief.elements.product.value==='White towels'
-    ? 'Bath, hand or face sizes, GSM, quantities per property and delivery window'
-    : defaultOrderHint;
+function setEnquiryColours(selected='') {
+  const product=products.find(p=>p.name===brief.elements.product.value);
+  const colours=product?coloursFor(product):['White'];
+  const field=brief.elements.colour;
+  field.replaceChildren(new Option('To discuss',''),...colours.map(colour=>new Option(colour)),new Option('Other / specify in order details','Other'));
+  field.value=colours.includes(selected)||selected==='Other'?selected:'';
 }
-brief.elements.product.addEventListener('change',updateOrderHint);
+setEnquiryColours();
+brief.elements.product.addEventListener('change',()=>{setEnquiryColours(brief.elements.colour.value);resetBrief();});
 
 const tradeEmail = ''; // Set to an approved buyer-facing address when supplied.
 const result = one('#brief-result');
@@ -422,7 +461,7 @@ brief.addEventListener('submit', event => {
   if (!brief.reportValidity()) return;
   resetBrief();
   const values = new FormData(brief);
-  const content = ['Trade enquiry for Novalynk Exim', '', 'Company: '+values.get('company').trim(), 'Business email: '+values.get('email').trim(), 'Product: '+values.get('product'), 'Destination: '+values.get('destination'), '', 'Order details', values.get('details').trim() || 'To discuss with the export team.'].join('\r\n');
+  const content = ['Trade enquiry for Novalynk Exim', '', 'Company: '+values.get('company').trim(), 'Business email: '+values.get('email').trim(), 'Product: '+values.get('product'), 'Colour: '+(values.get('colour') || 'To discuss'), 'Specification: 100% cotton, 460 GSM and above', 'Destination: '+values.get('destination'), '', 'Order details', values.get('details').trim() || 'To discuss with the export team.'].join('\r\n');
   const message = document.createElement('p');
   message.textContent = tradeEmail ? 'Your brief is ready. Open your email app to send it, or save a copy.' : 'Your brief is ready. Download or copy it and share it with your Novalynk Exim contact.';
   result.append(message);

@@ -112,8 +112,8 @@ body[data-scrolled] .mast {
 .export-bottom { margin:0;padding:clamp(55px,8vw,145px) var(--side); background:var(--night);scroll-margin-top:78px }
 .hospitality-sourcing { margin-top:1.2rem; max-width:40ch }
 .hospitality-sourcing a { color:#b6e9e4; text-decoration:underline; text-underline-offset:.2em }
-.tile[data-product="white"] .tile-image { position:relative }
-.tile[data-product="white"] .tile-image::after {
+.tile:is([data-product="bathrobe"],[data-product="kitchen"],[data-product="gym"]) .tile-image img { object-position:35% center }
+.tile:is([data-product="bathrobe"],[data-product="kitchen"]) .tile-image::after {
   content:""; position:absolute; inset:0 0 0 auto; width:clamp(62px,8vw,120px); pointer-events:none;
   background:linear-gradient(90deg,transparent,#04172299 55%,#041722d6);
 }
