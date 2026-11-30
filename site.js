@@ -101,15 +101,17 @@ function markProduct(index) {
 }
 function centerTile(index, animate=false) {
   markProduct(index);
-  movingTo=index;
   const item=tiles[index];
   const left=reel.scrollLeft+item.getBoundingClientRect().left+item.offsetWidth/2-(reel.getBoundingClientRect().left+reel.clientWidth/2);
-  reel.scrollTo({left,behavior:animate&&!reduced.matches?'smooth':'instant'});
+  const glide=animate && !reduced.matches && Math.abs(reel.scrollLeft-left)>1;
+  movingTo=glide?index:null;
+  reel.scrollTo({left,behavior:glide?'smooth':'instant'});
 }
 function syncReel() {
   if(openRoom!=='collection' || dragging) return;
   const mid=reel.getBoundingClientRect().left+reel.clientWidth/2;
   const dist=tiles.map(t=>Math.abs(t.getBoundingClientRect().left+t.offsetWidth/2-mid));
+  if(movingTo!==null && dist[movingTo]>2) return;
   const nearest=dist.indexOf(Math.min(...dist));
   markProduct(nearest);
   movingTo=null;
@@ -124,6 +126,7 @@ products.forEach((p,i)=>{
 });
 reel.addEventListener('scroll',()=>{clearTimeout(settleTimer);settleTimer=setTimeout(syncReel,120);},{passive:true});
 reel.addEventListener('scrollend',syncReel);
+reel.addEventListener('wheel',e=>{if(e.deltaX || e.shiftKey) movingTo=null;},{passive:true});
 const stepProduct = offset => centerTile(((movingTo??productIndex)+offset+products.length)%products.length,true);
 one('.previous').onclick=()=>stepProduct(-1);
 one('.next').onclick=()=>stepProduct(1);
